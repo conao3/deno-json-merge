@@ -1,4 +1,12 @@
-# deno-json-merge
+<p align="center"><img src="docs/assets/banner.png" alt="deno-json-merge: A small Deno module that deep merges two JSON objects" width="880"></p>
+
+<p align="center"><strong>A small Deno module that deep merges two JSON objects</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/deno-json-merge" alt="License"></a> <a href="https://github.com/conao3/deno-json-merge/stargazers"><img src="https://img.shields.io/github/stars/conao3/deno-json-merge?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#testing">Testing</a> | <a href="#license">License</a></p>
+
+<h1>deno-json-merge</h1>
 
 A lightweight Deno module for deep merging JSON objects.
 
