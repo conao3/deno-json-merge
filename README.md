@@ -12,7 +12,8 @@ A lightweight Deno module for deep merging JSON objects.
 
 ## Overview
 
-This module provides a simple function to recursively merge two objects. When properties exist in both objects, the second object's values take precedence. Nested objects are merged recursively rather than replaced entirely.
+Merge two objects containing JSON data. The second object takes precedence at
+each overlapping property, while matching nested objects merge recursively.
 
 ## Installation
 
@@ -56,17 +57,47 @@ const result = main(source, updates);
 
 ## Behavior
 
-- Properties from the second object are merged into the first
-- Nested objects are merged recursively
-- Primitive values from the second object overwrite the first
-- New properties from the second object are added to the result
+- `main(source, update)` changes and returns `source`. A new or replaced object
+  or array can share a reference with `update`.
+- Only own, enumerable string-keyed properties are merged. Properties absent
+  from `update` keep their existing values.
+- Scalars (including `null`) and mismatched types are replaced by the value from
+  `update`. In particular, objects and arrays replace one another.
+- By default, arrays merge by index, recursively merging matching containers.
+  Indexes with no update are left alone.
+- Supply two objects or two arrays at the top level. Inputs should be acyclic
+  JSON data.
+
+### Replace arrays or leave the inputs untouched
+
+Pass `arrayStrategy: "replace"` to take each update array as-is instead of
+merging its indexes. An empty array clears the old values. Pass
+`immutable: true` to get an independent copy without modifying either input. You
+can combine the options:
+
+```typescript
+import { main } from "./json-merge.ts";
+
+const source = { servers: ["primary", "backup"], retry: true };
+const update = { servers: ["new"] };
+
+const result = main(source, update, {
+  arrayStrategy: "replace",
+  immutable: true,
+});
+// result: { servers: ["new"], retry: true }
+// source: { servers: ["primary", "backup"], retry: true }
+```
 
 ## Testing
 
-Run the test suite with Deno:
+The suite has no external dependencies and needs no runtime permissions:
 
 ```bash
-deno test
+deno fmt --check
+deno lint
+deno check --no-remote --no-npm json-merge.ts json-merge_test.ts
+deno test --cached-only
 ```
 
 ## License
