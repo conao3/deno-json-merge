@@ -170,6 +170,42 @@ Deno.test("merges only enumerable own properties", () => {
   assertJsonEqual(main({}, update), { visible: true });
 });
 
+Deno.test("keeps inherited values and setters out of the merge", () => {
+  const inherited = { original: true };
+  let setterCalls = 0;
+  // Model the Object.prototype.__proto__ accessor, which Deno omits by default.
+  const source = Object.create({
+    get settings() {
+      return inherited;
+    },
+    set settings(_value: unknown) {
+      setterCalls++;
+    },
+  });
+
+  main(source, { settings: { added: true } });
+
+  assertJsonEqual(source, { settings: { added: true } });
+  assertJsonEqual(inherited, { original: true });
+  assertSame(setterCalls, 0);
+});
+
+Deno.test("treats __proto__ as an ordinary JSON key", () => {
+  for (const immutable of [false, true]) {
+    const update = JSON.parse('{"nested":{"__proto__":{"polluted":true}}}');
+    const result = main({ nested: {} }, update, { immutable }) as {
+      nested: object;
+    };
+
+    assertSame(
+      JSON.stringify(result),
+      '{"nested":{"__proto__":{"polluted":true}}}',
+    );
+    assertSame(Object.getPrototypeOf(result.nested), Object.prototype);
+    assertSame("polluted" in {}, false);
+  }
+});
+
 Deno.test("optionally replaces nested arrays with shorter or empty arrays", () => {
   const source = {
     settings: { names: [{ keep: true }, { remove: true }] },
