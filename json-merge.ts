@@ -16,10 +16,25 @@ function mergeInto(
 ): void {
   if (target === update) return;
 
-  const destination = target as Record<string, unknown>;
-  const overlay = update as Record<string, unknown>;
+  function frame(target: object, update: object) {
+    return {
+      destination: target as Record<string, unknown>,
+      overlay: update as Record<string, unknown>,
+      keys: Object.keys(update),
+      index: 0,
+    };
+  }
 
-  for (const key of Object.keys(overlay)) {
+  // Resume each parent after its child to preserve depth-first writes.
+  const stack = [frame(target, update)];
+  while (stack.length) {
+    const top = stack[stack.length - 1];
+    const { destination, overlay, keys } = top;
+    if (top.index === keys.length) {
+      stack.pop();
+      continue;
+    }
+    const key = keys[top.index++];
     const own = Object.prototype.hasOwnProperty.call(destination, key);
     const current = own ? destination[key] : undefined;
     const incoming = overlay[key];
@@ -30,7 +45,7 @@ function mergeInto(
       Array.isArray(current) === Array.isArray(incoming) &&
       (!Array.isArray(incoming) || arrayStrategy === "merge")
     ) {
-      mergeInto(current, incoming, arrayStrategy);
+      if (current !== incoming) stack.push(frame(current, incoming));
     } else if (own) {
       destination[key] = incoming;
     } else {

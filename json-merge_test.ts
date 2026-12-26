@@ -281,3 +281,21 @@ Deno.test("rejects incompatible roots and unknown array strategies", () => {
   assertTypeError(() => main(4 as unknown as object, {}));
   assertTypeError(() => main({}, {}, { arrayStrategy: "append" as "merge" }));
 });
+
+Deno.test("merge deeply nested objects in place", () => {
+  const leaf = { kept: true };
+  const nodes: object[] = [leaf];
+  let update: object = { added: true };
+  for (let i = 0; i < 20_000; i++) {
+    nodes.push({ x: nodes[i] });
+    update = { x: update };
+  }
+
+  let result = main(nodes[nodes.length - 1], update);
+  for (let i = nodes.length - 1; i > 0; i--) {
+    assertSame(result, nodes[i]);
+    result = (result as { x: object }).x;
+  }
+  assertSame(result, leaf);
+  assertJsonEqual(result, { kept: true, added: true });
+});

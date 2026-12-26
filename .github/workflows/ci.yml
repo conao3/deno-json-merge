@@ -28,7 +28,5 @@ jobs:
         run: deno fmt --check
       - name: Lint
         run: deno lint
-      - name: Type-check
-        run: deno check --no-remote --no-npm json-merge.ts json-merge_test.ts
-      - name: Test
-        run: deno test --cached-only
+      - name: Type-check and test
+        run: deno test --cached-only --no-remote --no-npm
