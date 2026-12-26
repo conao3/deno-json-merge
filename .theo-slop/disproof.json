@@ -1,0 +1,33 @@
+{
+  "stage": 2,
+  "base": "66dd2ef2c406ee75c3409c90b663df58d8149b5d",
+  "runtime": "Deno 2.9.9",
+  "counts": { "survived": 2, "disproved": 0, "vetoed": 1 },
+  "findings": [
+    {
+      "id": "B1",
+      "origin": "audit.json",
+      "location": "json-merge.ts:33",
+      "status": "survived",
+      "evidence": "Distinct acyclic chains at depth 100 returned the source. At 20000 the default merge threw RangeError in mergeInto."
+    },
+    {
+      "id": "CI1",
+      "origin": "ci-wins.md",
+      "location": ".github/workflows/ci.yml",
+      "status": "survived",
+      "baseline_seconds": [2.0953, 1.6136, 2.0799, 1.9281, 2.0794],
+      "combined_seconds": [1.0087, 0.9377, 0.9874, 1.0227, 1.0589],
+      "median_paired_speedup": 1.964,
+      "evidence": "Both local modules covered and all 14 tests passed in each arm."
+    },
+    {
+      "id": "PERF1",
+      "origin": "10wh.md",
+      "location": "json-merge.ts:63-74",
+      "status": "vetoed",
+      "evidence": "Cloning only update loses source.meta.kept on arrays with enumerable metadata, despite a minimum 8.80x speedup on the dense fixture."
+    }
+  ],
+  "workflow_actions_lock_needed": false
+}
