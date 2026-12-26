@@ -1,0 +1,28 @@
+{
+  "base": "de891920b8407dacaf4a855af2b593895e2964f0",
+  "runtime": [
+    "deno 2.9.9 (stable, release, x86_64-unknown-linux-gnu)",
+    "v8 15.8.62.23-rusty",
+    "typescript 6.0.3"
+  ],
+  "command": "deno test --cached-only",
+  "wall_ms": [
+    1160.049567,
+    63.666898,
+    64.409402,
+    94.542567,
+    59.676401,
+    64.358486,
+    63.471667,
+    65.906143,
+    60.414144,
+    61.528229
+  ],
+  "median_ms": 64.012692,
+  "total_ms": 1758.023504,
+  "runs": 10,
+  "passed_per_run": 14,
+  "failed": 0,
+  "observed_flakes": 0,
+  "cache": "Shared DENO_DIR, separate processes, includes startup and checking"
+}

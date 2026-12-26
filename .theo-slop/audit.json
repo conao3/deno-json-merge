@@ -1,0 +1,23 @@
+{
+  "stage": 1,
+  "scope": { "json-merge.ts": 76, "json-merge_test.ts": 283 },
+  "tests_reviewed": 14,
+  "counts": {
+    "cannot_fail": 0,
+    "redundant_wrappers": 0,
+    "repetitive_comments": 0,
+    "dead_paths": 0,
+    "duplicate_logic": 0,
+    "fixed_sleeps": 0,
+    "bugs": 1
+  },
+  "findings": [{
+    "id": "B1",
+    "category": "bugs",
+    "location": "json-merge.ts:33",
+    "input": "Two distinct acyclic objects, each with 20000 nested x properties ending in {}",
+    "expected": "Return the source with its nested structure intact",
+    "observed": "RangeError: Maximum call stack size exceeded",
+    "status": "pending independent review"
+  }]
+}

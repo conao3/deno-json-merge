@@ -1,0 +1,10 @@
+json-merge.ts
+
+export interface MergeOptions {
+  arrayStrategy?: "merge" | "replace";
+  immutable?: boolean;
+}
+
+export function main(source: object, update: object, options?: MergeOptions): object;
+
+Defaults: arrayStrategy = "merge", immutable = false.
