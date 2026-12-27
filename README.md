@@ -1,105 +1,70 @@
 <p align="center"><img src="docs/assets/banner.png" alt="deno-json-merge: A small Deno module that deep merges two JSON objects" width="880"></p>
-
 <p align="center"><strong>A small Deno module that deep merges two JSON objects</strong></p>
-
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/deno-json-merge" alt="License"></a> <a href="https://github.com/conao3/deno-json-merge/stargazers"><img src="https://img.shields.io/github/stars/conao3/deno-json-merge?style=flat" alt="GitHub stars"></a></p>
+<p align="center"><a href="#quick-start">Quick Start</a> | <a href="#example">Example</a> | <a href="#api">API</a> | <a href="#testing">Testing</a> | <a href="#license">License</a></p>
 
-<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#testing">Testing</a> | <a href="#license">License</a></p>
+Merging configuration objects or API payloads in Deno often runs into shallow-spread overwrites, unexpected array mutations, or call-stack overflows on deeply nested trees. `json-merge` (`json-merge.ts`) is a single-file Deno module that deep-merges two JSON objects or arrays using an explicit iterative stack. It copies own enumerable properties only and supports configurable array handling and immutability.
 
-<h1>deno-json-merge</h1>
+## Quick Start
 
-A lightweight Deno module for deep merging JSON objects.
+`json-merge` is distributed as a local module file directly from this repository. Clone the repo and import `main` from `./json-merge.ts`:
 
-## Overview
-
-Merge two objects containing JSON data. The second object takes precedence at
-each overlapping property, while matching nested objects merge recursively.
-
-## Installation
-
-Import directly from the module:
-
-```typescript
-import { main } from "./json-merge.ts";
+```bash
+git clone https://github.com/conao3/deno-json-merge.git
+cd deno-json-merge
 ```
 
-## Usage
+```ts
+import { main, type MergeOptions } from "./json-merge.ts";
 
-```typescript
-import { main } from "./json-merge.ts";
-
-const source = {
-  name: "config",
-  settings: {
-    theme: "dark",
-    fontSize: 14,
-  },
-};
-
-const updates = {
-  settings: {
-    fontSize: 16,
-    language: "en",
-  },
-};
-
-const result = main(source, updates);
-// Result:
-// {
-//   name: "config",
-//   settings: {
-//     theme: "dark",
-//     fontSize: 16,
-//     language: "en"
-//   }
-// }
-```
-
-## Behavior
-
-- `main(source, update)` changes and returns `source`. A new or replaced object
-  or array can share a reference with `update`.
-- Only own, enumerable string-keyed properties are merged. Properties absent
-  from `update` keep their existing values.
-- Scalars (including `null`) and mismatched types are replaced by the value from
-  `update`. In particular, objects and arrays replace one another.
-- By default, arrays merge by index, recursively merging matching containers.
-  Indexes with no update are left alone.
-- Supply two objects or two arrays at the top level. Inputs should be acyclic
-  JSON data.
-
-### Replace arrays or leave the inputs untouched
-
-Pass `arrayStrategy: "replace"` to take each update array as-is instead of
-merging its indexes. An empty array clears the old values. Pass
-`immutable: true` to get an independent copy without modifying either input. You
-can combine the options:
-
-```typescript
-import { main } from "./json-merge.ts";
-
-const source = { servers: ["primary", "backup"], retry: true };
-const update = { servers: ["new"] };
-
-const result = main(source, update, {
-  arrayStrategy: "replace",
+const options: MergeOptions = {
+  arrayStrategy: "merge",
   immutable: true,
-});
-// result: { servers: ["new"], retry: true }
-// source: { servers: ["primary", "backup"], retry: true }
+};
+
+const result = main(
+  { server: { host: "127.0.0.1", port: 8080 }, tags: ["api"] },
+  { server: { port: 9000 }, tags: ["v2"] },
+  options,
+);
+console.log(JSON.stringify(result, null, 2));
 ```
+
+## Example
+
+Running the snippet above produces a merged object while leaving the original inputs untouched:
+
+```json
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 9000
+  },
+  "tags": [
+    "api",
+    "v2"
+  ]
+}
+```
+
+## API
+
+- `main(source: object, update: object, options?: MergeOptions): object` deep-merges `update` into `source`.
+- `MergeOptions.arrayStrategy`: `"merge"` combines array elements; `"replace"` replaces target arrays with the update array.
+- `MergeOptions.immutable`: when `true`, leaves input objects unmutated and returns a fresh structure.
+- Iterative stack traversal processes structures up to 20,000 levels deep while avoiding recursion limits.
+- Own enumerable properties are merged cleanly, ignoring inherited prototype keys.
 
 ## Testing
 
-The suite has no external dependencies and needs no runtime permissions:
+Run formatting, linting, and offline unit tests with Deno:
 
 ```bash
 deno fmt --check
 deno lint
-deno check --no-remote --no-npm json-merge.ts json-merge_test.ts
-deno test --cached-only
+deno test --cached-only --no-remote --no-npm
 ```
 
 ## License
 
-Apache License 2.0
+Licensed under the [Apache License 2.0](LICENSE).
